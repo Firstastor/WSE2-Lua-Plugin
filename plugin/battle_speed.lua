@@ -1,40 +1,24 @@
-local CHEATED = false
-local MUTEX = false
-local SPEEDS = { 1, 3 }
-local SPEED_INDEX = 1
-
-local function before_battle()
-    SPEED_INDEX = 1
-    game.options_set_cheat_mode(1)
-    if not MUTEX then
-        CHEATED = game.op.options_get_cheat_mode()
-        MUTEX = true
-    end
-    return false
-end
+local SPEED_3X = 1
+local SPEED_6X = 1
 
 local function toggle_speed()
-    if game.key_clicked(game.const.triggers.key_y) then
-        SPEED_INDEX = SPEED_INDEX % 2 + 1
+    if game.key_is_down(game.const.triggers.key_left_shift) and game.key_clicked(game.const.triggers.key_y) then
+        game.options_set_cheat_mode(1)
+        SPEED_6X = SPEED_6X % 6 * 5 + 1
         game.set_fixed_point_multiplier(1)
-        game.mission_set_time_speed(SPEEDS[SPEED_INDEX])
-    end
-    return false
-end
-
-local function after_battle()
-    MUTEX = true
-    game.set_fixed_point_multiplier(1)
-    game.mission_set_time_speed(1)
-    if not CHEATED then
+        game.mission_set_time_speed(SPEED_6X)
         game.options_set_cheat_mode(0)
+        return false
+    elseif game.key_clicked(game.const.triggers.key_y) then
+        game.options_set_cheat_mode(1)
+        SPEED_3X = SPEED_3X % 3 * 2 + 1
+        game.set_fixed_point_multiplier(1)
+        game.mission_set_time_speed(SPEED_3X)
+        game.options_set_cheat_mode(0)
+        return false
     end
-    return true
 end
 
 for i = 0, game.getNumTemplates() - 1 do
     game.addTrigger(i, 0, 0, 0, toggle_speed)
-    game.addTrigger(i, game.const.ti_after_mission_start, 0, 0, before_battle)
 end
-
-game.hookOperation(game.const.finish_mission, after_battle)
